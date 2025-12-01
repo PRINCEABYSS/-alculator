@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор с настоящим ChatGPT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2a 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Анимированный фон */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: float 25s infinite linear;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #ff00ff 0%, transparent 70%);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #00ffff 0%, transparent 70%);
+            top: 60%;
+            left: 80%;
+            animation-delay: -8s;
+            animation-duration: 30s;
+        }
+
+        .shape-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #ffff00 0%, transparent 70%);
+            top: 20%;
+            left: 70%;
+            animation-delay: -16s;
+            animation-duration: 35s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            25% {
+                transform: translate(50px, 80px) rotate(90deg) scale(1.1);
+            }
+            50% {
+                transform: translate(0, 150px) rotate(180deg) scale(0.9);
+            }
+            75% {
+                transform: translate(-50px, 80px) rotate(270deg) scale(1.05);
+            }
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        /* Заголовок */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 0, 255, 0.1), transparent);
+            animation: header-shine 4s ease-in-out infinite;
+        }
+
+        @keyframes header-shine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff00ff, #00ffff, #ffff00, #ff00ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradient-shift 4s ease infinite;
+            position: relative;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .api-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 0, 0.3);
+        }
+
+        /* Панель API ключа */
+        .api-panel {
+            margin: 30px auto;
+            max-width: 800px;
+            background: rgba(30, 30, 50, 0.9);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .api-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .api-input-group input {
+            flex: 1;
+            padding: 18px;
+            border-radius: 12px;
+            border: 2px solid #00ffff;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .api-input-group input:focus {
+            outline: none;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+            border-color: #ff00ff;
+        }
+
+        .api-btn {
+            padding: 18px 35px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(45deg, #00ff00, #00aaff);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .api-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 0, 0.4);
+        }
+
+        .api-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .api-status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            animation: status-pulse 2s infinite;
+        }
+
+        @keyframes status-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-connected {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.5);
+            color: #00ff00;
+        }
+
+        .status-disconnected {
+            background: rgba(255, 50, 50, 0.2);
+            border: 1px solid rgba(255, 100, 100, 0.5);
+            color: #ff6666;
+        }
+
+        /* Основной контент */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Калькулятор */
+        .calculator-section {
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 25px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2);
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .calc-title {
+            font-size: 1.8rem;
+            color: #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Дисплей калькулятора */
+        .display {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            min-height: 140px;
+            border: 2px solid #00ffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            animation: display-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes display-glow {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .expression {
+            font-size: 1.4rem;
+            color: #aaa;
+            min-height: 35px;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .result {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00ffff;
+            text-align: right;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Клавиатура калькулятора */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .key {
+            padding: 20px 10px;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .key:hover::before {
+            left: 100%;
+        }
+
+        .key:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .key:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .number {
+            background: linear-gradient(135deg, #0066cc, #0044aa);
+            border: 1px solid #0088ff;
+        }
+
+        .operator {
+            background: linear-gradient(135deg, #ff6600, #cc4400);
+            border: 1px solid #ff8800;
+        }
+
+        .function {
+            background: linear-gradient(135deg, #9900ff, #6600cc);
+            border: 1px solid #bb00ff;
+            font-size: 1.1rem;
+        }
+
+        .equals {
+            background: linear-gradient(135deg, #00cc66, #00aa44);
+            border: 1px solid #00ff88;
+            grid-column: span 2;
+        }
+
+        .clear {
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+            border: 1px solid #ff6666;
+        }
+
+        /* Дополнительные функции */
+        .advanced-functions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Чат с ChatGPT */
+        .chat-section {
+            background: rgba(40, 20, 60, 0.8);
+            border-radius: 25px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            box-shadow: 0 0 40px rgba(255, 0, 255, 0.2);
+            animation: slideInRight 0.6s ease-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .chat-title {
+            font-size: 1.8rem;
+            color: #ff00ff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-conversation {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            overflow-y: auto;
+            max-height: 500px;
+            border: 1px solid rgba(255, 0, 255, 0.5);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 18px;
+            border-radius: 18px;
+            max-width: 85%;
+            animation: messageAppear 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, currentColor, transparent);
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, rgba(0, 100, 255, 0.4), rgba(0, 50, 200, 0.4));
+            margin-left: auto;
+            border: 1px solid rgba(0, 150, 255, 0.6);
+        }
+
+        .ai-message {
+            background: linear-gradient(135deg, rgba(150, 0, 255, 0.4), rgba(100, 0, 200, 0.4));
+            border: 1px solid rgba(200, 0, 255, 0.6);
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .message-content {
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ff00ff;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 1.1rem;
+            resize: none;
+            min-height: 60px;
+            max-height: 150px;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.5);
+            border-color: #00ffff;
+        }
+
+        .chat-send-btn {
+            padding: 20px 40px;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 0, 255, 0.4);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Индикатор набора */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff00ff;
+            animation: typingDot 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingDot {
+            0%, 80%, 100% { transform: scale(0); opacity: 0; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Пояснения */
+        .explanation-section {
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 25px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.2);
+            margin-top: 40px;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .explanation-title {
+            font-size: 1.8rem;
+            color: #00ff00;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .explanation-content {
+            line-height: 1.7;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 15px;
+            font-size: 1.15rem;
+        }
+
+        .highlight {
+            color: #ffff00;
+            font-weight: bold;
+            background: rgba(255, 255, 0, 0.1);
+            padding: 3px 8px;
+            border-radius: 5px;
+            animation: highlight-pulse 2s infinite;
+        }
+
+        @keyframes highlight-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .formula-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #ff00ff;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formula-box::before {
+            content: '🧮';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            opacity: 0.3;
+        }
+
+        /* Футер */
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Полосы прокрутки */
+        .chat-conversation::-webkit-scrollbar,
+        .explanation-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .chat-conversation::-webkit-scrollbar-track,
+        .explanation-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+
+        .chat-conversation::-webkit-scrollbar-thumb,
+        .explanation-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border-radius: 5px;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            animation: notificationSlide 0.5s ease-out;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes notificationSlide {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success {
+            border-color: #00ff00;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1), rgba(0, 0, 0, 0.9));
+        }
+
+        .notification.error {
+            border-color: #ff0000;
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.1), rgba(0, 0, 0, 0.9));
+        }
+
+        .notification.info {
+            border-color: #00ffff;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 0, 0, 0.9));
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            .main-content { gap: 20px; }
+            .keypad { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+            .key { padding: 15px 5px; font-size: 1.1rem; }
+            .chat-input-area { flex-direction: column; }
+            .chat-send-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон -->
+    <div class="bg-animation">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Заголовок -->
+        <header>
+            <h1>🤖 Калькулятор с настоящим ChatGPT</h1>
+            <p class="subtitle">Интеграция с OpenAI GPT-4 для самых умных математических объяснений</p>
+            <div class="api-info">
+                🔑 <strong>Как получить API ключ:</strong><br>
+                1. Зарегистрируйтесь на <a href="https://platform.openai.com" target="_blank" style="color: #00ffff;">platform.openai.com</a><br>
+                2. Создайте API ключ в разделе API Keys<br>
+                3. Вставьте ключ ниже (ключ хранится только в вашем браузере)
+            </div>
+        </header>
+
+        <!-- Панель API ключа -->
+        <section class="api-panel">
+            <h2 style="color: #ffff00; margin-bottom: 20px;">🔑 Введите ваш OpenAI API ключ</h2>
+            <div class="api-input-group">
+                <input type="password" id="api-key-input" placeholder="sk-... (ваш секретный ключ OpenAI)">
+                <button id="save-api-btn" class="api-btn">
+                    <span>💾 Сохранить ключ</span>
+                </button>
+            </div>
+            <div class="api-input-group">
+                <input type="text" id="api-model" placeholder="gpt-3.5-turbo или gpt-4" value="gpt-3.5-turbo">
+                <button id="test-api-btn" class="api-btn">
+                    <span>🧪 Тестировать подключение</span>
+                </button>
+            </div>
+            <div id="api-status" class="api-status status-disconnected">
+                ⚡ API ключ не установлен. Введите ключ для использования ChatGPT
+            </div>
+        </section>
+
+        <!-- Основной контент -->
+        <div class="main-content">
+            <!-- Калькулятор -->
+            <section class="calculator-section">
+                <div class="calc-header">
+                    <h2 class="calc-title">
+                        <span>🧮</span> Умный Калькулятор
+                    </h2>
+                    <button id="ask-ai-about-calc" class="api-btn" style="padding: 12px 25px; font-size: 1rem;">
+                        🤔 Спросить ИИ об этом вычислении
+                    </button>
+                </div>
+                
+                <div class="display">
+                    <div class="expression" id="expression"></div>
+                    <div class="result" id="result">0</div>
+                </div>
+                
+                <div class="keypad">
+                    <!-- Первый ряд -->
+                    <button class="key clear" data-action="clear">C</button>
+                    <button class="key clear" data-action="backspace">⌫</button>
+                    <button class="key function" data-func="sqrt">√</button>
+                    <button class="key function" data-func="(">(</button>
+                    
+                    <!-- Цифры -->
+                    <button class="key number" data-number="7">7</button>
+                    <button class="key number" data-number="8">8</button>
+                    <button class="key number" data-number="9">9</button>
+                    <button class="key operator" data-operator="/">/</button>
+                    
+                    <button class="key number" data-number="4">4</button>
+                    <button class="key number" data-number="5">5</button>
+                    <button class="key number" data-number="6">6</button>
+                    <button class="key operator" data-operator="*">×</button>
+                    
+                    <button class="key number" data-number="1">1</button>
+                    <button class="key number" data-number="2">2</button>
+                    <button class="key number" data-number="3">3</button>
+                    <button class="key operator" data-operator="-">-</button>
+                    
+                    <button class="key number" data-number="0" style="grid-column: span 2;">0</button>
+                    <button class="key" data-number=".">.</button>
+                    <button class="key function" data-func=")">)</button>
+                </div>
+                
+                <!-- Математические функции -->
+                <div class="advanced-functions">
+                    <button class="key function" data-func="sin">sin</button>
+                    <button class="key function" data-func="cos">cos</button>
+                    <button class="key function" data-func="tan">tan</button>
+                    <button class="key function" data-func="log">log</button>
+                    <button class="key function" data-func="ln">ln</button>
+                    <button class="key function" data-func="pi">π</button>
+                    <button class="key function" data-func="e">e</button>
+                    <button class="key function" data-func="^">^</button>
+                </div>
+                
+                <button class="key equals" data-action="equals" style="margin-top: 20px; grid-column: span 4; padding: 25px;">
+                    = ВЫЧИСЛИТЬ
+                </button>
+            </section>
+
+            <!-- Чат с ChatGPT -->
+            <section class="chat-section">
+                <div class="chat-header">
+                    <h2 class="chat-title">
+                        <span>💬</span> Чат с ChatGPT
+                    </h2>
+                    <button id="clear-chat" class="api-btn" style="padding: 12px 25px; font-size: 1rem; background: linear-gradient(45deg, #ff3333, #cc0000);">
+                        🗑️ Очистить чат
+                    </button>
+                </div>
+                
+                <div class="chat-conversation" id="chat-conversation">
+                    <div class="message ai-message">
+                        <div class="message-header">
+                            <span>🤖</span> ChatGPT
+                        </div>
+                        <div class="message-content">
+                            Привет! Я ChatGPT — мощный ИИ от OpenAI. Я могу:<br><br>
+                            • 🧮 Объяснять математические концепции на любом уровне<br>
+                            • 📚 Решать сложные задачи с пошаговыми объяснениями<br>
+                            • 📈 Помогать с алгеброй, геометрией, тригонометрией, матанализом<br>
+                            • 💡 Давать практические примеры и аналогии<br>
+                            • 🔍 Анализировать ваши вычисления из калькулятора<br><br>
+                            <strong>Введите ваш API ключ OpenAI для начала общения!</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <textarea class="chat-input" id="chat-input" placeholder="Задайте вопрос по математике... (Нажмите Shift+Enter для новой строки, Enter для отправки)" rows="3"></textarea>
+                    <button id="send-chat-btn" class="chat-send-btn" disabled>
+                        <span>🚀 Отправить</span>
+                    </button>
+                </div>
+                
+                <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                    <span>ChatGPT печатает...</span>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Пояснения -->
+        <section class="explanation-section">
+            <h2 class="explanation-title">
+                <span>📚</span> Объяснения от ChatGPT
+            </h2>
+            <div class="explanation-content" id="explanation">
+                <p>🎯 <strong>Здесь будут появляться подробные объяснения от настоящего ChatGPT!</strong></p>
+                <p>После каждого вычисления вы можете спросить ИИ о результате, и он даст развернутое объяснение.</p>
+                
+                <div class="formula-box">
+                    <strong>Как это работает:</strong><br><br>
+                    1. Выполните вычисление в калькуляторе<br>
+                    2. Нажмите "Спросить ИИ об этом вычислении"<br>
+                    3. ChatGPT проанализирует ваше выражение и результат<br>
+                    4. Получите профессиональное объяснение от мощного ИИ<br><br>
+                    <span class="highlight">Требуется ваш OpenAI API ключ</span>
+                </div>
+                
+                <p>🔥 <strong>Преимущества ChatGPT:</strong></p>
+                <p>• Понимает контекст и историю разговора</p>
+                <p>• Адаптирует объяснения под ваш уровень знаний</p>
+                <p>• Может решать сложные многоступенчатые задачи</p>
+                <p>• Объясняет не только "что", но и "почему"</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2024 Калькулятор с интеграцией ChatGPT • Использует OpenAI API • Ваши данные защищены</p>
+            <p style="margin-top: 10px; color: #888; font-size: 0.9rem;">
+                🔒 Ваш API ключ хранится только локально в вашем браузере и никуда не передается
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        let apiKey = localStorage.getItem('openai_api_key') || '';
+        let currentModel = localStorage.getItem('openai_model') || 'gpt-3.5-turbo';
+        let isApiConnected = false;
+        
+        let expression = '';
+        let result = '0';
+        let isNewCalculation = true;
+        
+        let chatHistory = [
+            {
+                role: 'assistant',
+                content: `Привет! Я ChatGPT — мощный ИИ от OpenAI. Я могу:
+
+• 🧮 Объяснять математические концепции на любом уровне
+• 📚 Решать сложные задачи с пошаговыми объяснениями
+• 📈 Помогать с алгеброй, геометрией, тригонометрией, матанализом
+• 💡 Давать практические примеры и аналогии
+• 🔍 Анализировать ваши вычисления из калькулятора
+
+**Введите ваш API ключ OpenAI для начала общения!**`
+            }
+        ];
+
+        // ========== ДОМ ЭЛЕМЕНТЫ ==========
+        const elements = {
+            expression: document.getElementById('expression'),
+            result: document.getElementById('result'),
+            explanation: document.getElementById('explanation'),
+            chatConversation: document.getElementById('chat-conversation'),
+            chatInput: document.getElementById('chat-input'),
+            sendChatBtn: document.getElementById('send-chat-btn'),
+            apiKeyInput: document.getElementById('api-key-input'),
+            apiModelInput: document.getElementById('api-model'),
+            saveApiBtn: document.getElementById('save-api-btn'),
+            testApiBtn: document.getElementById('test-api-btn'),
+            apiStatus: document.getElementById('api-status'),
+            clearChatBtn: document.getElementById('clear-chat'),
+            askAiAboutCalcBtn: document.getElementById('ask-ai-about-calc'),
+            typingIndicator: document.getElementById('typing-indicator')
+        };
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        function initApp() {
+            updateDisplay();
+            updateChat();
+            setupEventListeners();
+            checkApiStatus();
+            
+            // Заполняем поля из localStorage
+            if (apiKey) {
+                elements.apiKeyInput.value = '••••••••' + apiKey.slice(-4);
+            }
+            elements.apiModelInput.value = currentModel;
+        }
+
+        // ========== НАСТРОЙКА ОБРАБОТЧИКОВ СОБЫТИЙ ==========
+        function setupEventListeners() {
+            // Кнопки калькулятора
+            document.querySelectorAll('.key').forEach(btn => {
+                btn.addEventListener('click', handleCalcButton);
+            });
+
+            // API ключ
+            elements.saveApiBtn.addEventListener('click', saveApiKey);
+            elements.testApiBtn.addEventListener('click', testApiConnection);
+            elements.apiKeyInput.addEventListener('input', handleApiKeyInput);
+            
+            // Чат
+            elements.sendChatBtn.addEventListener('click', sendChatMessage);
+            elements.chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendChatMessage();
+                }
+            });
+            
+            // Другие кнопки
+            elements.clearChatBtn.addEventListener('click', clearChat);
+            elements.askAiAboutCalcBtn.addEventListener('click', askAiAboutCalculation);
+            
+            // Клавиатура для калькулятора
+            document.addEventListener('keydown', handleKeyboardInput);
+        }
+
+        // ========== КАЛЬКУЛЯТОР ==========
+        function handleCalcButton(e) {
+            const btn = e.target;
+            
+            if (btn.dataset.number) {
+                appendNumber(btn.dataset.number);
+            } else if (btn.dataset.operator) {
+                appendOperator(btn.dataset.operator);
+            } else if (btn.dataset.func) {
+                handleFunction(btn.dataset.func);
+            } else if (btn.dataset.action) {
+                handleAction(btn.dataset.action);
+            }
+            
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (isNewCalculation) {
+                expression = '';
+                result = '0';
+                isNewCalculation = false;
+            }
+            
+            if (num === '.') {
+                const parts = expression.split(/[\+\-\*\/\^]/);
+                const currentNumber = parts[parts.length - 1] || '';
+                if (currentNumber.includes('.')) return;
+            }
+            
+            expression += num;
+        }
+
+        function appendOperator(op) {
+            if (expression === '' && result !== '0' && result !== 'Ошибка') {
+                expression = result;
+            }
+            
+            const lastChar = expression.slice(-1);
+            if (['+', '-', '*', '/', '^'].includes(lastChar)) {
+                expression = expression.slice(0, -1) + op;
+            } else {
+                expression += op;
+            }
+            
+            isNewCalculation = false;
+        }
+
+        function handleFunction(func) {
+            switch(func) {
+                case 'sin':
+                case 'cos':
+                case 'tan':
+                case 'log':
+                case 'ln':
+                case 'sqrt':
+                    expression += func + '(';
+                    break;
+                case 'pi':
+                    expression += Math.PI;
+                    break;
+                case 'e':
+                    expression += Math.E;
+                    break;
+                case '(':
+                case ')':
+                case '^':
+                    expression += func;
+                    break;
+            }
+            isNewCalculation = false;
+        }
+
+        function handleAction(action) {
+            switch(action) {
+                case 'clear':
+                    expression = '';
+                    result = '0';
+                    isNewCalculation = true;
+                    updateExplanation('Калькулятор очищен. Начните новое вычисление.');
+                    break;
+                case 'backspace':
+                    if (expression.length > 0) {
+                        expression = expression.slice(0, -1);
+                    }
+                    break;
+                case 'equals':
+                    calculate();
+                    break;
+            }
+        }
+
+        function calculate() {
+            if (!expression.trim()) return;
+            
+            try {
+                let expr = expression
+                    .replace(/×/g, '*')
+                    .replace(/\^/g, '**');
+                
+                // Обработка функций
+                expr = expr.replace(/sin\(/g, 'Math.sin(Math.PI/180*(');
+                expr = expr.replace(/cos\(/g, 'Math.cos(Math.PI/180*(');
+                expr = expr.replace(/tan\(/g, 'Math.tan(Math.PI/180*(');
+                expr = expr.replace(/sqrt\(/g, 'Math.sqrt(');
+                expr = expr.replace(/log\(/g, 'Math.log10(');
+                expr = expr.replace(/ln\(/g, 'Math.log(');
+                
+                // Автозакрытие скобок
+                const openParens = (expr.match(/\(/g) || []).length;
+                const closeParens = (expr.match(/\)/g) || []).length;
+                const missingParens = openParens - closeParens;
+                
+                for (let i = 0; i < missingParens; i++) {
+                    expr += ')';
+                }
+                
+                // Вычисление
+                const calculated = eval(expr);
+                
+                if (typeof calculated === 'number' && !isNaN(calculated)) {
+                    if (Number.isInteger(calculated)) {
+                        result = calculated.toString();
+                    } else {
+                        result = parseFloat(calculated.toFixed(10)).toString();
+                    }
+                    
+                    updateExplanation(`✅ <strong>Вычисление выполнено:</strong><br>${expression} = ${result}`);
+                    showNotification('Вычисление выполнено успешно!', 'success');
+                } else {
+                    throw new Error('Некорректный результат');
+                }
+                
+            } catch (error) {
+                result = 'Ошибка';
+                updateExplanation(`❌ <strong>Ошибка вычисления:</strong><br>${expression}<br><br>Проверьте правильность выражения.`);
+                showNotification('Ошибка вычисления! Проверьте выражение.', 'error');
+            }
+            
+            isNewCalculation = true;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            elements.expression.textContent = expression || ' ';
+            elements.result.textContent = result;
+        }
+
+        // ========== OPENAI API ==========
+        function handleApiKeyInput() {
+            if (!elements.apiKeyInput.value.startsWith('••••••••')) {
+                elements.saveApiBtn.disabled = false;
+            }
+        }
+
+        function saveApiKey() {
+            const key = elements.apiKeyInput.value.trim();
+            const model = elements.apiModelInput.value.trim() || 'gpt-3.5-turbo';
+            
+            if (!key) {
+                showNotification('Введите API ключ!', 'error');
+                return;
+            }
+            
+            apiKey = key;
+            currentModel = model;
+            
+            localStorage.setItem('openai_api_key', key);
+            localStorage.setItem('openai_model', model);
+            
+            elements.apiKeyInput.value = '••••••••' + key.slice(-4);
+            showNotification('API ключ сохранен локально!', 'success');
+            
+            checkApiStatus();
+            testApiConnection();
+        }
+
+        async function testApiConnection() {
+            if (!apiKey) {
+                showNotification('Сначала сохраните API ключ!', 'error');
+                return;
+            }
+            
+            elements.testApiBtn.disabled = true;
+            elements.testApiBtn.innerHTML = '<span>⏳ Тестирование...</span>';
+            
+            try {
+                const response = await fetch('https://api.openai.com/v1/models', {
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    isApiConnected = true;
+                    elements.apiStatus.className = 'api-status status-connected';
+                    elements.apiStatus.innerHTML = `✅ Подключено к OpenAI (${currentModel})`;
+                    elements.sendChatBtn.disabled = false;
+                    showNotification('Успешное подключение к OpenAI API!', 'success');
+                } else {
+                    throw new Error('API key not valid');
+                }
+            } catch (error) {
+                isApiConnected = false;
+                elements.apiStatus.className = 'api-status status-disconnected';
+                elements.apiStatus.innerHTML = '❌ Ошибка подключения. Проверьте API ключ.';
+                elements.sendChatBtn.disabled = true;
+                showNotification('Ошибка подключения к OpenAI API!', 'error');
+            } finally {
+                elements.testApiBtn.disabled = false;
+                elements.testApiBtn.innerHTML = '<span>🧪 Тестировать подключение</span>';
+            }
+        }
+
+        function checkApiStatus() {
+            if (apiKey) {
+                elements.apiStatus.className = 'api-status status-connected';
+                elements.apiStatus.innerHTML = `✅ API ключ сохранен (${currentModel})`;
+                elements.sendChatBtn.disabled = false;
+                isApiConnected = true;
+            } else {
+                elements.apiStatus.className = 'api-status status-disconnected';
+                elements.apiStatus.innerHTML = '⚡ API ключ не установлен';
+                elements.sendChatBtn.disabled = true;
+                isApiConnected = false;
+            }
+        }
+
+        // ========== ЧАТ С CHATGPT ==========
+        async function sendChatMessage() {
+            const message = elements.chatInput.value.trim();
+            if (!message || !isApiConnected) return;
+            
+            // Добавляем сообщение пользователя
+            addChatMessage(message, 'user');
+            elements.chatInput.value = '';
+            
+            // Показываем индикатор набора
+            elements.typingIndicator.style.display = 'flex';
+            
+            try {
+                // Добавляем системное сообщение с контекстом
+                const systemMessage = {
+                    role: 'system',
+                    content: `Ты эксперт по математике и преподаватель. Отвечай на русском языке. 
+                    Будь точным, подробным, но понятным. Объясняй математические концепции на разных уровнях сложности.
+                    Используй математические формулы в LaTeX формате внутри $$. 
+                    Если спрашивают о вычислении из калькулятора, объясни что произошло, почему результат такой, и дай дополнительные примеры.`
+                };
+                
+                // Собираем историю для отправки
+                const messagesForApi = [systemMessage, ...chatHistory.slice(-6).map(msg => ({
+                    role: msg.role,
+                    content: msg.content
+                })), {
+                    role: 'user',
+                    content: message
+                }];
+                
+                // Отправляем запрос к OpenAI
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: currentModel,
+                        messages: messagesForApi,
+                        temperature: 0.7,
+                        max_tokens: 1000
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                // Добавляем ответ ИИ
+                addChatMessage(aiResponse, 'assistant');
+                
+                // Обновляем пояснения
+                updateExplanation(aiResponse);
+                
+            } catch (error) {
+                console.error('ChatGPT Error:', error);
+                addChatMessage('❌ Ошибка подключения к ChatGPT. Проверьте API ключ и подключение к интернету.', 'assistant');
+                showNotification('Ошибка при запросе к ChatGPT', 'error');
+            } finally {
+                elements.typingIndicator.style.display = 'none';
+            }
+        }
+
+        function addChatMessage(content, role) {
+            const message = {
+                role: role,
+                content: content,
+                timestamp: new Date().toLocaleTimeString()
+            };
+            
+            chatHistory.push(message);
+            
+            // Ограничиваем историю
+            if (chatHistory.length > 50) {
+                chatHistory = chatHistory.slice(-50);
+            }
+            
+            updateChat();
+        }
+
+        function updateChat() {
+            elements.chatConversation.innerHTML = '';
+            
+            chatHistory.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.role === 'user' ? 'user-message' : 'ai-message'}`;
+                
+                const header = document.createElement('div');
+                header.className = 'message-header';
+                header.innerHTML = `<span>${msg.role === 'user' ? '👤 Вы' : '🤖 ChatGPT'}</span><small>${msg.timestamp}</small>`;
+                
+                const content = document.createElement('div');
+                content.className = 'message-content';
+                content.innerHTML = formatMessage(msg.content);
+                
+                messageDiv.appendChild(header);
+                messageDiv.appendChild(content);
+                elements.chatConversation.appendChild(messageDiv);
+            });
+            
+            elements.chatConversation.scrollTop = elements.chatConversation.scrollHeight;
+        }
+
+        function formatMessage(text) {
+            // Простая обработка LaTeX формул
+            return text
+                .replace(/\$\$(.*?)\$\$/g, '<div class="formula-box">$1</div>')
+                .replace(/\$(.*?)\$/g, '<span class="highlight">$1</span>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function clearChat() {
+            chatHistory = [{
+                role: 'assistant',
+                content: 'История чата очищена. Чем я могу вам помочь?',
+                timestamp: new Date().toLocaleTimeString()
+            }];
+            updateChat();
+            showNotification('История чата очищена', 'info');
+        }
+
+        function askAiAboutCalculation() {
+            if (!expression || result === '0' || result === 'Ошибка') {
+                showNotification('Сначала выполните вычисление в калькуляторе!', 'error');
+                return;
+            }
+            
+            if (!isApiConnected) {
+                showNotification('Подключите OpenAI API ключ для использования ChatGPT!', 'error');
+                return;
+            }
+            
+            const question = `Объясни мне это вычисление: ${expression} = ${result}. Расскажи подробно, что здесь произошло, какие математические принципы использовались, и приведи похожие примеры.`;
+            
+            elements.chatInput.value = question;
+            sendChatMessage();
+        }
+
+        // ========== ПОЯСНЕНИЯ ==========
+        function updateExplanation(content) {
+            elements.explanation.innerHTML = formatMessage(content);
+            elements.explanation.scrollTop = 0;
+        }
+
+        // ========== КЛАВИАТУРА ==========
+        function handleKeyboardInput(e) {
+            if (document.activeElement === elements.chatInput) return;
+            
+            e.preventDefault();
+            
+            const key = e.key;
+            
+            // Цифры
+            if (/[0-9]/.test(key)) {
+                appendNumber(key);
+            }
+            // Операторы
+            else if (['+', '-', '*', '/'].includes(key)) {
+                appendOperator(key);
+            }
+            // Точка
+            else if (key === '.' || key === ',') {
+                appendNumber('.');
+            }
+            // Enter
+            else if (key === 'Enter') {
+                calculate();
+            }
+            // Escape
+            else if (key === 'Escape') {
+                handleAction('clear');
+            }
+            // Backspace
+            else if (key === 'Backspace') {
+                handleAction('backspace');
+            }
+            // Скобки
+            else if (key === '(' || key === ')') {
+                handleFunction(key);
+            }
+            // Специальные клавиши
+            else if (key === 's' && e.ctrlKey) {
+                e.preventDefault();
+                handleFunction('sin');
+            } else if (key === 'c' && e.ctrlKey) {
+                e.preventDefault();
+                handleFunction('cos');
+            } else if (key === 't' && e.ctrlKey) {
+                e.preventDefault();
+                handleFunction('tan');
+            }
+            
+            updateDisplay();
+        }
+
+        // ========== УВЕДОМЛЕНИЯ ==========
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'notificationSlide 0.5s ease-out reverse';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 5000);
+        }
+
+        // ========== ДОПОЛНИТЕЛЬНЫЕ ФУНКЦИИ ==========
+        function calculateWithAutomaticParens(expr) {
+            // Автоматическое закрытие скобок перед вычислением
+            let openCount = (expr.match(/\(/g) || []).length;
+            let closeCount = (expr.match(/\)/g) || []).length;
+            
+            for (let i = 0; i < openCount - closeCount; i++) {
+                expr += ')';
+            }
+            
+            return expr;
+        }
+
+        // Добавляем обработчик для сброса API ключа по двойному клику на статус
+        elements.apiStatus.addEventListener('dblclick', () => {
+            if (confirm('Удалить сохраненный API ключ?')) {
+                localStorage.removeItem('openai_api_key');
+                localStorage.removeItem('openai_model');
+                apiKey = '';
+                currentModel = 'gpt-3.5-turbo';
+                elements.apiKeyInput.value = '';
+                elements.apiModelInput.value = currentModel;
+                checkApiStatus();
+                showNotification('API ключ удален', 'info');
+            }
+        });
+    </script>
+</body>
+</html>
